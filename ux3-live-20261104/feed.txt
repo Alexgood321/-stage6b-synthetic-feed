@@ -1,0 +1,2 @@
+vless://f5869e8e-e7d1-4c9d-b818-e02f4466c1f0@192.0.2.11:443?type=tcp&security=reality&sni=ux3-1.example.test&fp=chrome&pbk=HjiThVbeQrYP6SHWGnb8wltiZ03rMy7w9wyiNmeoodc&sid=0ad56991aa9b0154&flow=xtls-rprx-vision&encryption=none#UX3-OLD
+vless://c25a8b76-95b3-43c9-8dc5-238d3748255f@192.0.2.12:443?type=tcp&security=reality&sni=ux3-2.example.test&fp=chrome&pbk=vTcnGOgTPmyP3dM7DRhf0r8XRvs8nRvFuYjVv0gC3nw&sid=fb699aab65900317&flow=xtls-rprx-vision&encryption=none#UX3-ANCHOR
