@@ -19,7 +19,7 @@ jobs:
       - id: validate
         name: Validate isolated routing policy
         env:
-          QA_FORCE_BLOCK: "1"
+          QA_FORCE_BLOCK: "0"
         run: |
           python3 - <<'PY'
           import json, os
@@ -40,7 +40,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VALIDATION_OUTCOME: ${{ steps.validate.outcome }}
-          QA_FORCE_BLOCK: "1"
+          QA_FORCE_BLOCK: "0"
         run: |
           set -eu
           candidate="$(git log -1 --format=%H -- incy/xray-policy.json || true)"
