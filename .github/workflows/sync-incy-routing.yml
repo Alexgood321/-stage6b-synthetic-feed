@@ -1,0 +1,59 @@
+name: Stage 3 isolated routing readiness
+on:
+  push:
+    branches:
+      - stage3-routing-qa-20261204
+    paths:
+      - "incy/xray-policy.json"
+      - ".github/workflows/sync-incy-routing.yml"
+permissions:
+  contents: read
+  statuses: write
+jobs:
+  readiness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: validate
+        name: Validate isolated routing policy
+        env:
+          QA_FORCE_BLOCK: "0"
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          path = Path("incy/xray-policy.json")
+          policy = json.loads(path.read_text(encoding="utf-8"))
+          assert isinstance(policy.get("dns", {}).get("servers"), list) and policy["dns"]["servers"]
+          rules = policy.get("routing", {}).get("rules")
+          assert isinstance(rules, list) and rules
+          assert any(isinstance(rule, dict) and rule.get("outboundTag") == "proxy"
+                     and "0.0.0.0/0" in rule.get("ip", []) and "::/0" in rule.get("ip", [])
+                     for rule in rules)
+          if os.environ.get("QA_FORCE_BLOCK") == "1":
+              raise SystemExit("controlled upstream generator/workflow block")
+          PY
+      - name: Publish READY status on the policy commit
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VALIDATION_OUTCOME: ${{ steps.validate.outcome }}
+          QA_FORCE_BLOCK: "0"
+        run: |
+          set -eu
+          candidate="$(git log -1 --format=%H -- incy/xray-policy.json || true)"
+          if [ -z "$candidate" ]; then
+            echo "no policy commit yet; status not applicable"
+            exit 0
+          fi
+          state=success
+          if [ "$VALIDATION_OUTCOME" != "success" ] || [ "$QA_FORCE_BLOCK" = "1" ]; then state=failure; fi
+          payload="$(python3 -c 'import json,os; print(json.dumps({"state":os.environ["STATE"],"context":"incy/xray-policy-ready","description":"isolated Stage 3 policy validation","target_url":"https://github.com/"+os.environ["GITHUB_REPOSITORY"]+"/actions/runs/"+os.environ["GITHUB_RUN_ID"]}))' STATE="$state")"
+          curl --fail-with-body --silent --show-error --request POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/statuses/$candidate" \
+            --data "$payload" >/dev/null
