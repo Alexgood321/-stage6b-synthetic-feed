@@ -11,6 +11,7 @@
       {
         "type": "field",
         "domain": [
+          "stage3-happ-qa-1.invalid",
           "stage3-happ-qa-0.invalid"
         ],
         "outboundTag": "direct"
