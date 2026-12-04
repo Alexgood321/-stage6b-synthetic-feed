@@ -1,3 +1,4 @@
+# Stage 3 controlled protected-workflow change; policy data remains valid.
 name: Stage 3 isolated HAPP routing readiness
 on:
   push:
