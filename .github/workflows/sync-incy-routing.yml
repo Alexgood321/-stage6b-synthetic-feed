@@ -50,7 +50,7 @@ jobs:
           fi
           state=success
           if [ "$VALIDATION_OUTCOME" != "success" ] || [ "$QA_FORCE_BLOCK" = "1" ]; then state=failure; fi
-          payload="$(python3 -c 'import json,os; print(json.dumps({"state":os.environ["STATE"],"context":"incy/xray-policy-ready","description":"isolated Stage 3 policy validation","target_url":"https://github.com/"+os.environ["GITHUB_REPOSITORY"]+"/actions/runs/"+os.environ["GITHUB_RUN_ID"]}))' STATE="$state")"
+          payload="$(STATE="$state" python3 -c 'import json,os; print(json.dumps({"state":os.environ["STATE"],"context":"incy/xray-policy-ready","description":"isolated Stage 3 policy validation","target_url":"https://github.com/"+os.environ["GITHUB_REPOSITORY"]+"/actions/runs/"+os.environ["GITHUB_RUN_ID"]}))')"
           curl --fail-with-body --silent --show-error --request POST \
             -H "Accept: application/vnd.github+json" \
             -H "Authorization: Bearer $GH_TOKEN" \
