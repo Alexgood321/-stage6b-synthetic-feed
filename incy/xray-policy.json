@@ -1,5 +1,8 @@
 {
   "dns": {"servers": [{"address": "https://1.1.1.1/dns-query"}]},
-  "routing": {"rules": [{"type": "field", "ip": ["0.0.0.0/0", "::/0"], "outboundTag": "proxy"}]},
-  "qa_revision": 1
+  "routing": {"rules": [
+    {"type": "field", "domain": ["domain:stage3-qa-2.invalid"], "outboundTag": "direct"},
+    {"type": "field", "ip": ["0.0.0.0/0", "::/0"], "outboundTag": "proxy"}
+  ]},
+  "qa_revision": 2
 }
