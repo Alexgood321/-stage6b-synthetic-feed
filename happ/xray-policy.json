@@ -3,7 +3,7 @@
   "routing": {
     "domainStrategy": "IPIfNonMatch",
     "rules": [
-      {"type": "field", "domain": ["stage3-happ-qa-6.invalid", "stage3-happ-qa-5.invalid", "stage3-happ-qa-4.invalid", "stage3-happ-qa-3.invalid", "stage3-happ-qa-2.invalid", "stage3-happ-qa-1.invalid", "stage3-happ-qa-0.invalid"], "outboundTag": "direct"},
+      {"type": "field", "domain": ["stage3-happ-qa-7.invalid", "stage3-happ-qa-6.invalid", "stage3-happ-qa-5.invalid", "stage3-happ-qa-4.invalid", "stage3-happ-qa-3.invalid", "stage3-happ-qa-2.invalid", "stage3-happ-qa-1.invalid", "stage3-happ-qa-0.invalid"], "outboundTag": "direct"},
       {"type": "field", "inboundTag": ["dns-internal"], "outboundTag": "proxy"},
       {"type": "field", "ip": ["0.0.0.0/0", "::/0"], "outboundTag": "proxy"}
     ]
