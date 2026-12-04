@@ -11,6 +11,13 @@
       {
         "type": "field",
         "domain": [
+          "domain:stage3-qa-5.invalid"
+        ],
+        "outboundTag": "direct"
+      },
+      {
+        "type": "field",
+        "domain": [
           "domain:stage3-qa-4.invalid"
         ],
         "outboundTag": "direct"
@@ -39,5 +46,5 @@
       }
     ]
   },
-  "qa_revision": 4
+  "qa_revision": 5
 }
