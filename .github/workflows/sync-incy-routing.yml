@@ -1,10 +1,10 @@
-name: Stage 3 isolated routing readiness
+name: Stage 3 isolated HAPP routing readiness
 on:
   push:
     branches:
-      - stage3-routing-qa-20261204
+      - stage3-happ-qa-20261204
     paths:
-      - "incy/xray-policy.json"
+      - "happ/xray-policy.json"
       - ".github/workflows/sync-incy-routing.yml"
 permissions:
   contents: read
@@ -17,15 +17,14 @@ jobs:
         with:
           fetch-depth: 0
       - id: validate
-        name: Validate isolated routing policy
+        name: Validate isolated HAPP policy
         env:
           QA_FORCE_BLOCK: "0"
         run: |
           python3 - <<'PY'
           import json, os
           from pathlib import Path
-          path = Path("incy/xray-policy.json")
-          policy = json.loads(path.read_text(encoding="utf-8"))
+          policy = json.loads(Path("happ/xray-policy.json").read_text(encoding="utf-8"))
           assert isinstance(policy.get("dns", {}).get("servers"), list) and policy["dns"]["servers"]
           rules = policy.get("routing", {}).get("rules")
           assert isinstance(rules, list) and rules
@@ -33,9 +32,9 @@ jobs:
                      and "0.0.0.0/0" in rule.get("ip", []) and "::/0" in rule.get("ip", [])
                      for rule in rules)
           if os.environ.get("QA_FORCE_BLOCK") == "1":
-              raise SystemExit("controlled upstream generator/workflow block")
+              raise SystemExit("controlled HAPP QA readiness block")
           PY
-      - name: Publish READY status on the policy commit
+      - name: Publish READY status on the HAPP policy commit
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
@@ -43,14 +42,14 @@ jobs:
           QA_FORCE_BLOCK: "0"
         run: |
           set -eu
-          candidate="$(git log -1 --format=%H -- incy/xray-policy.json || true)"
+          candidate="$(git log -1 --format=%H -- happ/xray-policy.json || true)"
           if [ -z "$candidate" ]; then
-            echo "no policy commit yet; status not applicable"
+            echo "no HAPP policy commit yet; status not applicable"
             exit 0
           fi
           state=success
           if [ "$VALIDATION_OUTCOME" != "success" ] || [ "$QA_FORCE_BLOCK" = "1" ]; then state=failure; fi
-          payload="$(STATE="$state" python3 -c 'import json,os; print(json.dumps({"state":os.environ["STATE"],"context":"incy/xray-policy-ready","description":"isolated Stage 3 policy validation","target_url":"https://github.com/"+os.environ["GITHUB_REPOSITORY"]+"/actions/runs/"+os.environ["GITHUB_RUN_ID"]}))')"
+          payload="$(STATE="$state" python3 -c 'import json,os; print(json.dumps({"state":os.environ["STATE"],"context":"happ/xray-policy-ready","description":"isolated Stage 3 HAPP policy validation","target_url":"https://github.com/"+os.environ["GITHUB_REPOSITORY"]+"/actions/runs/"+os.environ["GITHUB_RUN_ID"]}))')"
           curl --fail-with-body --silent --show-error --request POST \
             -H "Accept: application/vnd.github+json" \
             -H "Authorization: Bearer $GH_TOKEN" \
